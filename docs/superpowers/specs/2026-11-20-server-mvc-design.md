@@ -1,6 +1,6 @@
 # The server as model, view and controller: design
 
-Date: 2026-11-20. Branch: `server-mvc` (on top of `rewrite`).
+Date: 2026-11-20. Branch: `rewrite` (the work started on a branch `server-mvc` on top of it).
 
 ## Intent
 
@@ -303,6 +303,9 @@ After the change:
   document of 2026-11-19 is history and stays as it is.
 
 ## The result (2026-12-03)
+
+The owner decided on 2026-12-03 that the work is a part of the branch `rewrite` and of the first
+pull request. There is no second pull request, and the branch `server-mvc` is gone.
 
 The code has the structure of this document, with two differences:
 
