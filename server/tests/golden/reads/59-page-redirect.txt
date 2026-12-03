@@ -1,0 +1,7 @@
+GET /old
+user-agent: golden-test
+
+302
+location: /profile
+
+

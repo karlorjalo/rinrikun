@@ -1,0 +1,6 @@
+GET /api/show/nope
+
+404
+content-type: application/json
+
+{"detail":"unknown id"}

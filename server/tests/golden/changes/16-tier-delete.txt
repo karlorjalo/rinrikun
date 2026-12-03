@@ -1,0 +1,7 @@
+DELETE /api/weights?id=al:101
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"id":"al:101","ids":["al:101"],"tier":null,"weight":1.0}

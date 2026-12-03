@@ -18,6 +18,8 @@ mod changes;
 mod engine;
 mod evaluate;
 mod frames;
+#[cfg(test)]
+mod golden;
 mod lists;
 mod math;
 mod memo;

@@ -1,0 +1,7 @@
+GET /api/vector-map/match
+
+200
+content-type: application/json
+vary: accept-encoding
+
+sha1 6b111db7dc073036059a63282a9f9155b3286393 of 452 bytes

@@ -1,0 +1,7 @@
+GET /api/frames?ids=al:101,al:102,al:103,al:104,al:105,al:106,al:107,al:108,al:109,al:110,al:111,al:112,al:113,al:114,al:115,al:116,al:117,al:118,al:119,al:120,al:121,al:122,al:123,al:124,al:125,al:126,al:127,al:128,al:129,al:130,al:131,al:132,al:133,al:134,al:135,al:136,al:137,al:138,al:139,al:140,al:141,al:142,al:143,al:144,al:145,al:146,al:147,al:148,al:149,al:150,al:151
+
+400
+content-type: application/json
+vary: accept-encoding
+
+{"detail":"too many shows: the limit is 50"}

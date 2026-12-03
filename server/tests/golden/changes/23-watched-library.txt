@@ -1,0 +1,9 @@
+POST /api/watched
+content-type: application/json
+{"id":"jf:a01","watched":0}
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"id":"jf:a01","owned":1,"watched":false}

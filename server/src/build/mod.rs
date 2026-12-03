@@ -11,6 +11,8 @@
 //! folder: a build asks only for the data that is old or missing.
 
 mod embed;
+#[cfg(test)]
+pub(crate) mod fixture;
 mod idmap;
 mod jellyfin;
 mod layout;

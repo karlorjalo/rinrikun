@@ -1,0 +1,7 @@
+GET /api/weights
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"al:101":{"tier":"S","weight":2.0},"al:102":{"tier":"A","weight":1.5},"al:104":{"tier":"B","weight":1.0},"al:105":{"tier":"C","weight":0.3},"al:107":{"tier":"S","weight":2.0},"al:112":{"tier":"A","weight":1.5},"al:114":{"tier":"B","weight":1.0},"al:115":{"tier":"B","weight":1.0},"al:119":{"tier":"A","weight":1.5},"al:121":{"tier":"B","weight":1.0},"al:128":{"tier":"D","weight":0.0},"al:131":{"tier":"A","weight":1.5},"al:136":{"tier":"S","weight":2.0},"al:143":{"tier":"S","weight":2.0},"al:150":{"tier":"B","weight":1.0},"al:157":{"tier":"C","weight":0.3},"al:158":{"tier":"D","weight":0.0},"al:9999":{"tier":"C","weight":0.3},"jf:a01":{"tier":"B","weight":1.0},"jf:a02":{"tier":"D","weight":0.0},"jf:a03":{"tier":"C","weight":0.3},"jf:a04":{"tier":"C","weight":0.3},"jf:a05":{"tier":"B","weight":1.0},"jf:a07":{"tier":"A","weight":1.5},"jf:a08":{"tier":"B","weight":1.0},"jf:a10":{"tier":"D","weight":0.0}}

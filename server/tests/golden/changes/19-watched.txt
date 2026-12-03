@@ -1,0 +1,9 @@
+POST /api/watched
+content-type: application/json
+{"id":"al:162"}
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"id":"al:162","owned":1,"watched":true}

@@ -1,0 +1,10 @@
+GET /api/vector-map
+if-none-match: "8db8698930c7110489c0b659394f3720422e8e10"
+
+304
+cache-control: no-cache
+content-type: application/json
+etag: "8db8698930c7110489c0b659394f3720422e8e10"
+vary: accept-encoding
+
+

@@ -1,0 +1,7 @@
+GET /api/rec-log
+
+200
+content-type: application/json
+vary: accept-encoding
+
+sha1 ae4949dbdda56dc7c6e6628bc88d13abb93e77fe of 730 bytes

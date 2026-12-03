@@ -1,0 +1,21 @@
+GET /profile?x=1
+accept: text/html
+accept-language: en
+cookie: theme=dark
+user-agent: golden-test
+x-secret: not passed on
+
+200
+cache-control: private
+content-type: text/html
+etag: "page-1"
+vary: accept-encoding
+set-cookie: a=1, b=2
+
+<p>the stand-in page</p>
+accept: text/html
+accept-encoding: identity
+accept-language: en
+cookie: theme=dark
+user-agent: golden-test
+

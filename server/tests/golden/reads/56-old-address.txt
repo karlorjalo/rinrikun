@@ -1,0 +1,6 @@
+GET /next/profile?tab=map
+
+308
+location: /profile?tab=map
+
+

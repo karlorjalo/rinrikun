@@ -1,0 +1,6 @@
+GET /api/nothing
+
+404
+content-type: application/json
+
+{"detail":"Not Found"}

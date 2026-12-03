@@ -1,0 +1,7 @@
+GET /api/recommend/steps?k=8
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"info":{"franchises":27,"liked":16,"rated":24,"removed":9,"shows":29,"sources":20},"k":8,"kinds":"all","links":true,"steps":[{"count":92,"key":"catalog","points":null},{"count":47,"key":"new","points":[2,6,7,13,19,20,22,24,31,33,36,37,38,40,44,45,47,51,52,53,54,55,56,57,58,59,60,61,62,63,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81]},{"count":30,"key":"content","points":[70,58,52,76,40,20,19,31,57,69,51,45,77,75,81,47,36,22,54,63,33,6,59,65,71,72,53,78,62,66]},{"count":19,"key":"links","points":[40,20,76,31,52,70,58,6,77,36,47,45,7,19,69,57,22,75,51]},{"count":12,"key":"tier","points":[40,20,76,31,52,70,58,6,77,36,47,45]},{"count":8,"key":"list","points":[40,20,76,31,52,70,58,6]}]}

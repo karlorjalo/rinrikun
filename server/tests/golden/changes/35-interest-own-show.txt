@@ -1,0 +1,9 @@
+POST /api/interest
+content-type: application/json
+{"id":"al:102","value":true}
+
+400
+content-type: application/json
+vary: accept-encoding
+
+{"detail":"the user has this show: it gets a tier, not an answer"}

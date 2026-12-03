@@ -1,0 +1,7 @@
+GET /api/rec-log
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"added":4,"formulas":{"links":{"added":2,"removed":1,"shown":4},"no links":{"added":2,"removed":1,"shown":4}},"removed":2,"shown":8,"shows":[{"best_rank":0,"first_seen":"2026-02-10","id":"al:159","tier":null,"title":"Electric Archive","title_native":"ものがたり159"},{"best_rank":3,"first_seen":"2026-01-05","id":"al:131","tier":"A","title":"Silver Orchard","title_native":"ものがたり131"},{"best_rank":0,"first_seen":"2026-01-05","id":"al:105","tier":"C","title":"Paper Harbor","title_native":"ものがたり105"},{"best_rank":2,"first_seen":"2025-12-20","id":"al:151","tier":null,"title":"Silver Archive","title_native":"ものがたり151"}],"since":"2025-12-20","tiers":{"A":1,"B":0,"C":1,"D":0,"S":0},"unrated":2}

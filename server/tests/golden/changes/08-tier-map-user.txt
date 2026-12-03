@@ -1,0 +1,7 @@
+GET /api/vector-map/user
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"shows":{"al:101":{"owned":1,"tier":"S"},"al:102":{"owned":1,"tier":"A"},"al:104":{"owned":0,"tier":"B"},"al:105":{"owned":1,"tier":"C"},"al:107":{"owned":1,"tier":"S"},"al:112":{"owned":1,"tier":"A"},"al:114":{"owned":1,"tier":"B"},"al:115":{"owned":1,"tier":"B"},"al:119":{"owned":1,"tier":"A"},"al:121":{"owned":1,"tier":"B"},"al:128":{"owned":1,"tier":"D"},"al:131":{"owned":1,"tier":"A"},"al:136":{"owned":1,"tier":"S"},"al:143":{"owned":1,"tier":"S"},"al:150":{"owned":1,"tier":"B"},"al:151":{"owned":1,"tier":null},"al:155":{"owned":1,"tier":"A"},"al:157":{"owned":1,"tier":"C"},"al:158":{"owned":1,"tier":"D"},"al:159":{"owned":1,"tier":null},"jf:a01":{"owned":1,"tier":"B"},"jf:a02":{"owned":1,"tier":"D"},"jf:a03":{"owned":1,"tier":"C"},"jf:a04":{"owned":1,"tier":"C"},"jf:a05":{"owned":1,"tier":"B"},"jf:a06":{"owned":1,"tier":null},"jf:a07":{"owned":1,"tier":"A"},"jf:a08":{"owned":1,"tier":"B"},"jf:a09":{"owned":1,"tier":null},"jf:a10":{"owned":1,"tier":"D"}}}

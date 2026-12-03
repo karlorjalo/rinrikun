@@ -1,0 +1,9 @@
+POST /api/weights
+content-type: application/json
+{"id":"al:155","tier":"a"}
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"id":"al:155","ids":["al:155"],"tier":"A","weight":1.5}

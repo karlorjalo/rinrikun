@@ -41,7 +41,7 @@ const FRAMES_MAX: usize = 50;
 /// and the tier guess again. Thus a fast series of changes does not wait for these computations.
 const WARM_QUIET: Duration = Duration::from_millis(400);
 
-struct App {
+pub(crate) struct App {
     engine: RwLock<Engine>,
     /// The database with the right to change it. With --read-only there is none.
     store: Option<Mutex<Store>>,
@@ -62,7 +62,7 @@ struct App {
     posters: ureq::Agent,
 }
 
-type Shared = Arc<App>;
+pub(crate) type Shared = Arc<App>;
 type Params = Query<HashMap<String, String>>;
 
 /// An error answer: {"detail": text}
@@ -466,7 +466,7 @@ async fn wrong_method() -> ApiError {
     ApiError(StatusCode::METHOD_NOT_ALLOWED, "Method Not Allowed".into())
 }
 
-fn router(app: Shared) -> Router {
+pub(crate) fn router(app: Shared) -> Router {
     Router::new()
         .route("/api/profile", get(|s| simple(s, Engine::api_profile)))
         .route("/api/vector-map", get(|s, h| prepared(s, h, Engine::prepared_vector_map)))
@@ -512,7 +512,7 @@ fn stamp(db: &Path) -> Vec<Option<(SystemTime, u64)>> {
 
 /// Load the engine, and compute the match, the tier guess and the fixed part of the map: the
 /// first requests do not wait for them
-fn load(db: &Path) -> Result<Engine> {
+pub(crate) fn load(db: &Path) -> Result<Engine> {
     let store = Store::open_read_only(db)?;
     let engine = Engine::load(&store)?;
     engine.match_percent();
@@ -555,6 +555,34 @@ fn watch(app: Shared) {
     });
 }
 
+/// What the handlers share, for a loaded engine. `write` opens the database with the right to
+/// change it. `random` gives the cards of the Discover deck: a test gives a fixed start.
+pub(crate) fn new_app(engine: Engine, db: PathBuf, root: PathBuf, web: String, write: bool, random: Random) -> Result<Shared> {
+    let client: ureq::Agent = ureq::Agent::config_builder()
+        .max_redirects(0)
+        .max_redirects_will_error(false)
+        .http_status_as_error(false)
+        .timeout_global(Some(Duration::from_secs(30)))
+        .build()
+        .into();
+    let store = if write { Some(Mutex::new(Store::open_write(&db)?)) } else { None };
+    let own_stamp = Mutex::new(stamp(&db));
+    let posters: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(15))).build().into();
+    Ok(Arc::new(App {
+        engine: RwLock::new(engine),
+        store,
+        own_stamp,
+        changes: AtomicU64::new(0),
+        last_list: Mutex::new(None),
+        random: Mutex::new(random),
+        root,
+        db,
+        web,
+        client,
+        posters,
+    }))
+}
+
 pub fn run(args: &[String]) -> Result<()> {
     let mut db: Option<PathBuf> = None;
     let mut addresses: Vec<SocketAddr> = Vec::new();
@@ -575,13 +603,6 @@ pub fn run(args: &[String]) -> Result<()> {
     let db = db.context("usage: rinrikun serve <database> [--listen address]... [--root folder] [--web address] [--read-only]")?;
     // The page server
     let web = web.or_else(|| std::env::var("RINRIKUN_WEB").ok()).unwrap_or_else(|| "http://127.0.0.1:8780".into());
-    let client: ureq::Agent = ureq::Agent::config_builder()
-        .max_redirects(0)
-        .max_redirects_will_error(false)
-        .http_status_as_error(false)
-        .timeout_global(Some(Duration::from_secs(30)))
-        .build()
-        .into();
     let db = std::fs::canonicalize(&db).with_context(|| format!("no database at {}", db.display()))?;
     if addresses.is_empty() {
         addresses.push("127.0.0.1:8775".parse()?);
@@ -591,23 +612,8 @@ pub fn run(args: &[String]) -> Result<()> {
     let started = std::time::Instant::now();
     let engine = load(&db)?;
     eprintln!("{} shows loaded in {:.2?}", engine.len(), started.elapsed());
-    let store = if write { Some(Mutex::new(Store::open_write(&db)?)) } else { None };
+    let app = new_app(engine, db, root, web, write, Random::from_time())?;
     eprintln!("{}", if write { "this server changes the data" } else { "this server only reads" });
-    let own_stamp = Mutex::new(stamp(&db));
-    let posters: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(15))).build().into();
-    let app = Arc::new(App {
-        engine: RwLock::new(engine),
-        store,
-        own_stamp,
-        changes: AtomicU64::new(0),
-        last_list: Mutex::new(None),
-        random: Mutex::new(Random::from_time()),
-        root,
-        db,
-        web,
-        client,
-        posters,
-    });
     watch(app.clone());
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     runtime.block_on(async move {

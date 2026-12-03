@@ -1,0 +1,7 @@
+GET /api/show/al:123
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"anilist_id":123,"dismissed":0,"episodes":1,"format":"special","genres":["Mystery","Psychological"],"id":"al:123","interest":null,"library_id":null,"manual_watched":0,"match":32.6,"overview":"An invented show about a quiet signal.","owned":0,"popularity_place":23,"poster":"https://img.example/cover/123.jpg","relations":[121,122],"score":6.9,"seasons":[],"source":"anilist","status":"FINISHED","studios":["Studio South"],"tag_ranks":[86,0,77],"tags":["Detective","Crime","Urban"],"tier":null,"tier_guess":"B","title":"Quiet Signal","title_english":"The Quiet Signal","title_native":"ものがたり123","tmdbid":null,"weight":1.0,"year":2023}

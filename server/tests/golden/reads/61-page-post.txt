@@ -1,0 +1,6 @@
+POST /profile
+
+405
+content-type: application/json
+
+{"detail":"Method Not Allowed"}

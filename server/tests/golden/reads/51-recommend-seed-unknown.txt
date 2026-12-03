@@ -1,0 +1,6 @@
+GET /api/recommend?seed=nope
+
+404
+content-type: application/json
+
+{"detail":"unknown seed"}

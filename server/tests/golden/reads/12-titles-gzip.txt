@@ -1,0 +1,11 @@
+GET /api/shows
+accept-encoding: gzip
+
+200
+cache-control: no-cache
+content-encoding: gzip
+content-type: application/json
+etag: "e5cecac12a8487e3cebfa331d4b9cbe000d80752"
+vary: accept-encoding
+
+sha1 e5cecac12a8487e3cebfa331d4b9cbe000d80752 of 21106 bytes

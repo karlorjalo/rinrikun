@@ -1,0 +1,6 @@
+GET /api/poster/jf:a10
+
+404
+content-type: application/json
+
+{"detail":"no poster"}

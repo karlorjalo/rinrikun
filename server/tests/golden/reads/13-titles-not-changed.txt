@@ -1,0 +1,10 @@
+GET /api/shows
+if-none-match: W/"e5cecac12a8487e3cebfa331d4b9cbe000d80752"
+
+304
+cache-control: no-cache
+content-type: application/json
+etag: "e5cecac12a8487e3cebfa331d4b9cbe000d80752"
+vary: accept-encoding
+
+
