@@ -3,17 +3,15 @@
 //! reference of this code. The git history of that version tells why each formula is as it is.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Context, Result, bail};
 use nalgebra::{DMatrix, DVector};
 use rayon::prelude::*;
-use serde_json::Value;
 
-use crate::app::answers::{ListKey, StepsKey};
 use crate::models::math::{self, Sparse, dot};
-use crate::support::memo::{Memo, MemoMap, Resettable};
-use crate::app::prepared::Prepared;
+use crate::support::memo::{Memo, Resettable};
 use crate::models::simcache::SimColumns;
 use crate::models::store::{LogEntry, Row, Store};
 
@@ -99,19 +97,21 @@ pub struct Content {
     pub liked_w: Vec<f32>,
 }
 
-/// The results that the engine keeps until the data of the user changes. Requests at the same
-/// time wait for one computation of a value (see memo.rs). The engine forgets all of them at the
-/// same time (`clear_cache` puts a new, empty Cache in place): a new field needs no other code.
+/// The results of the model that the engine keeps until the data of the user changes. Requests
+/// at the same time wait for one computation of a value (see support/memo.rs). The engine
+/// forgets all of them at the same time (`clear_cache` puts a new, empty Cache in place).
 #[derive(Default)]
 struct Cache {
     matches: Memo<Vec<f32>>,
     guesses: Memo<Vec<f32>>,
-    /// The lists of recommendations without a seed, as the API gives them
-    lists: MemoMap<ListKey, Result<Value, String>>,
-    /// The steps of the lists, as the API gives them
-    steps: MemoMap<StepsKey, Value>,
-    /// The answer of /api/shows, with its gzip bytes and its ETag
-    titles: Memo<Arc<Prepared>>,
+}
+
+/// The numbers of the versions of the data: one counter for the whole program, thus two engines
+/// never have the same number
+static VERSIONS: AtomicU64 = AtomicU64::new(1);
+
+fn next_version() -> u64 {
+    VERSIONS.fetch_add(1, Ordering::Relaxed)
 }
 
 pub struct Engine {
@@ -166,8 +166,10 @@ pub struct Engine {
     /// The text similarity of each show to the liked shows and the D shows (simcache.rs). The
     /// vectors do not change while this engine lives, thus a change of the user does not clear it.
     sims: SimColumns,
-    /// The answer for the fixed part of the map (see `cached_fixed_map`)
-    fixed_map: Memo<Arc<Prepared>>,
+    /// The number that this engine got at its load, and the number of the data of the user as it
+    /// is now (see `load_id` and `version`)
+    load_id: u64,
+    version: u64,
     /// The match of each card that the Discover deck gave, until the user answers it
     pub deck_match: Mutex<HashMap<String, f32>>,
 }
@@ -276,6 +278,7 @@ impl Engine {
             }
         }
 
+        let load_id = next_version();
         let mut engine = Engine {
             rows,
             pos,
@@ -307,7 +310,8 @@ impl Engine {
             kind_codes: Vec::new(),
             cache: Resettable::default(),
             sims: SimColumns::default(),
-            fixed_map: Memo::default(),
+            load_id,
+            version: load_id,
             deck_match: Mutex::new(HashMap::new()),
         };
         engine.build_tag_matrix();
@@ -347,35 +351,32 @@ impl Engine {
         self.regions = store.regions().unwrap_or(serde_json::Value::Array(Vec::new()));
     }
 
-    /// Forget each kept result (the match, the tier guess, the lists, the large answers): the data
-    /// of the user changed. The similarity columns stay: they do not depend on the user.
+    /// Forget the match and the tier guess: the data of the user changed. The similarity columns
+    /// stay: they do not depend on the user.
     pub fn clear_cache(&self) {
         self.cache.reset();
+    }
+
+    /// A number for the data of the user as it is now. It is different after each change of
+    /// that data, and for each loaded engine. The engine does not use the number: the server
+    /// keeps answers for one version (app/answers.rs).
+    pub fn version(&self) -> u64 {
+        self.version
+    }
+
+    /// The number that this engine got at its load. It stays the same while the engine lives.
+    pub fn load_id(&self) -> u64 {
+        self.load_id
+    }
+
+    /// The data of the user changed: the engine gets a new version
+    pub(super) fn new_version(&mut self) {
+        self.version = next_version();
     }
 
     /// The number of similarity columns that the engine keeps (for the timing command)
     pub(crate) fn sim_column_count(&self) -> usize {
         self.sims.len()
-    }
-
-    /// The answer for the fixed part of the map: made one time and kept while this engine lives
-    pub(crate) fn cached_fixed_map(&self, compute: impl FnOnce() -> Arc<Prepared>) -> Arc<Prepared> {
-        self.fixed_map.get_or_compute(compute)
-    }
-
-    /// The answer of /api/shows: from the cache, or made and kept
-    pub(crate) fn cached_titles(&self, compute: impl FnOnce() -> Arc<Prepared>) -> Arc<Prepared> {
-        self.cache.get().titles.get_or_compute(compute)
-    }
-
-    /// A list of recommendations without a seed: from the cache, or computed and kept
-    pub(crate) fn cached_list(&self, key: ListKey, compute: impl FnOnce() -> Result<Value, String>) -> Result<Value, String> {
-        self.cache.get().lists.get_or_compute(&key, compute)
-    }
-
-    /// The steps of a list: from the cache, or computed and kept
-    pub(crate) fn cached_steps(&self, key: StepsKey, compute: impl FnOnce() -> Value) -> Value {
-        self.cache.get().steps.get_or_compute(&key, compute)
     }
 
     pub fn len(&self) -> usize {

@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use super::error::{Answer, ApiError, invalid, not_found};
 use super::params::{Params, choice, flag, whole};
-use crate::app::answers::{self, ListKey};
+use crate::app::answers::ListKey;
 use crate::app::state::{Shared, change, compute};
 use crate::models::lists::{Random, RecommendOptions};
 use crate::views;
@@ -21,12 +21,13 @@ pub(super) async fn recommend(State(app): State<Shared>, Query(p): Params) -> An
     let usual = choice(&p, "kinds", "all", &["all", "usual"])? == "usual";
     let links = flag(&p, "links", true)?;
     let has_seed = seed.is_some();
+    let shared = app.clone();
     let list = compute(&app, move |e| {
         if seed.as_ref().is_some_and(|s| !e.pos.contains_key(s)) {
             return Err(not_found("unknown seed"));
         }
         let options = RecommendOptions { k, seed: seed.as_deref(), diverse, new_only, usual, links };
-        answers::list(e, &options).map(Json).map_err(|err| ApiError(StatusCode::INTERNAL_SERVER_ERROR, err.to_string()))
+        shared.answers.list(e, &options).map(Json).map_err(|err| ApiError(StatusCode::INTERNAL_SERVER_ERROR, err.to_string()))
     })
     .await?;
     // The log of a list without a seed, with its formula (the API of the Recommendations tab shows
@@ -60,7 +61,8 @@ pub(super) async fn steps(State(app): State<Shared>, Query(p): Params) -> Answer
     let new_only = flag(&p, "new_only", true)?;
     let usual = choice(&p, "kinds", "all", &["all", "usual"])? == "usual";
     let links = flag(&p, "links", true)?;
-    Ok(Json(compute(&app, move |e| answers::steps(e, k, usual, links, new_only)).await))
+    let shared = app.clone();
+    Ok(Json(compute(&app, move |e| shared.answers.steps(e, k, usual, links, new_only)).await))
 }
 
 pub(super) async fn similar(State(app): State<Shared>, Query(p): Params) -> Answer {

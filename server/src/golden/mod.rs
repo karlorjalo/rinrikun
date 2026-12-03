@@ -14,6 +14,7 @@
 //! When an answer is different, the test writes it to target/golden-actual, with the name of its file.
 
 mod changes;
+mod kept;
 mod reads;
 
 use std::io::Read;
@@ -28,7 +29,7 @@ use serde_json::Value;
 use tower::ServiceExt;
 
 use crate::app::reload::load;
-use crate::app::state::App;
+use crate::app::state::{App, Shared};
 use crate::commands::build::fixture;
 use crate::controllers::router;
 use crate::models::lists::Random;
@@ -138,27 +139,33 @@ async fn stand_in() -> String {
     address
 }
 
+/// The state of a server for a new copy of the invented database. `name` is the folder of the
+/// copy in target/golden-tmp. `changes` gives the server the right to change the data. `other`
+/// is the address of the page server and of the library server.
+fn invented_app(name: &str, changes: bool, other: &str) -> Shared {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join("golden-tmp").join(name);
+    let _ = std::fs::remove_dir_all(&folder);
+    // The pictures of two anime, as the server keeps the answers of AniList: no request goes to AniList
+    let frames = folder.join("anilist_cache").join("frames");
+    std::fs::create_dir_all(&frames).unwrap();
+    let media = r#"{"id": 103, "status": "FINISHED", "bannerImage": "https://img.example/banner/103.jpg",
+        "trailer": {"id": "abcdefgh", "site": "youtube", "thumbnail": null},
+        "streamingEpisodes": [{"title": "Episode 2 - Second", "thumbnail": "https://img.example/episode/2.jpg"},
+                              {"title": "Episode 1 - First", "thumbnail": "https://img.example/episode/1.jpg"}]}"#;
+    std::fs::write(frames.join("103.json"), media).unwrap();
+    std::fs::write(frames.join("110.json"), r#"{"id": 110, "status": "RELEASING", "bannerImage": null, "trailer": null, "streamingEpisodes": []}"#).unwrap();
+    let db = folder.join("shows.db");
+    fixture::write(&db, other).unwrap();
+    let loaded = load(&db).unwrap();
+    App::new(loaded, db, folder, other.into(), changes, Random::new(2026)).unwrap()
+}
+
 impl Server {
-    /// Start a server for a new copy of the invented database. `name` is the folder of its files.
-    /// `changes` gives the server the right to change the data. `other` is the address of the page
-    /// server and of the library server.
+    /// Start a server for a new copy of the invented database (see `invented_app`). `name` is
+    /// also the folder of the files of its answers.
     fn start(name: &str, changes: bool, other: &str) -> Server {
+        let app = invented_app(name, changes, other);
         let project = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let folder = project.join("target").join("golden-tmp").join(name);
-        let _ = std::fs::remove_dir_all(&folder);
-        // The pictures of two anime, as the server keeps the answers of AniList: no request goes to AniList
-        let frames = folder.join("anilist_cache").join("frames");
-        std::fs::create_dir_all(&frames).unwrap();
-        let media = r#"{"id": 103, "status": "FINISHED", "bannerImage": "https://img.example/banner/103.jpg",
-            "trailer": {"id": "abcdefgh", "site": "youtube", "thumbnail": null},
-            "streamingEpisodes": [{"title": "Episode 2 - Second", "thumbnail": "https://img.example/episode/2.jpg"},
-                                  {"title": "Episode 1 - First", "thumbnail": "https://img.example/episode/1.jpg"}]}"#;
-        std::fs::write(frames.join("103.json"), media).unwrap();
-        std::fs::write(frames.join("110.json"), r#"{"id": 110, "status": "RELEASING", "bannerImage": null, "trailer": null, "streamingEpisodes": []}"#).unwrap();
-        let db = folder.join("shows.db");
-        fixture::write(&db, other).unwrap();
-        let engine = load(&db).unwrap();
-        let app = App::new(engine, db, folder, other.into(), changes, Random::new(2026)).unwrap();
         let files = project.join("tests").join("golden").join(name);
         let write_files = std::env::var_os("GOLDEN_WRITE").is_some();
         if write_files {

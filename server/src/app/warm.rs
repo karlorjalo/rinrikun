@@ -3,7 +3,6 @@
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use crate::app::answers;
 use crate::app::state::{Shared, compute};
 
 /// After a change, the server waits this time without a new change, then it computes the match
@@ -23,11 +22,12 @@ pub fn warm_later(app: &Shared) {
             return;
         }
         let last = *app.last_list.lock().unwrap();
+        let shared = app.clone();
         compute(&app, move |engine| {
             engine.match_percent();
             engine.tier_guess();
             if let Some(key) = last {
-                let _ = answers::list(engine, &key.options());
+                let _ = shared.answers.list(engine, &key.options());
             }
         })
         .await;

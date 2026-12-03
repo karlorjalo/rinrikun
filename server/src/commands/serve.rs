@@ -43,9 +43,9 @@ pub fn run(args: &[String]) -> Result<()> {
     // The folder of the project: it has anilist_cache/ (the pictures of the Discover deck). By default it is the folder of the database.
     let root = root.unwrap_or_else(|| db.parent().map(Path::to_path_buf).unwrap_or_default());
     let started = std::time::Instant::now();
-    let engine = load(&db)?;
-    eprintln!("{} shows loaded in {:.2?}", engine.len(), started.elapsed());
-    let app = App::new(engine, db, root, web, write, Random::from_time())?;
+    let loaded = load(&db)?;
+    eprintln!("{} shows loaded in {:.2?}", loaded.engine.len(), started.elapsed());
+    let app = App::new(loaded, db, root, web, write, Random::from_time())?;
     eprintln!("{}", if write { "this server changes the data" } else { "this server only reads" });
     watch(app.clone());
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;

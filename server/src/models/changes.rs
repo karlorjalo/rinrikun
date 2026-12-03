@@ -54,13 +54,15 @@ impl Engine {
         }
     }
 
-    /// The data of the user changed: the lists and the parts that come from the database again
+    /// The data of the user changed: the lists and the parts that come from the database again,
+    /// and a new version of the data
     fn after_change(&mut self, store: &Store) -> Result<()> {
         self.owned_idx = (0..self.len()).filter(|&i| self.rows[i].owned && !self.is_duplicate(i)).collect();
         self.weights = self.rows.iter().filter(|r| r.tier.is_some()).map(|r| (r.id.clone(), r.weight)).collect();
         // The order of the tiers in the table changes with INSERT OR REPLACE: read them again
         self.stored_weights = store.weights()?;
         self.manual_count = store.manual_watched_ids().len();
+        self.new_version();
         self.clear_cache();
         Ok(())
     }

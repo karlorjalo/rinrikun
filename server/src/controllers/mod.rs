@@ -23,7 +23,7 @@ use tower_http::compression::CompressionLayer;
 
 use self::error::{not_found, wrong_method};
 use crate::app::prepared::Prepared;
-use crate::app::answers;
+use crate::app::answers::Answers;
 use crate::app::state::{Shared, compute};
 use crate::models::engine::Engine;
 use crate::views;
@@ -31,7 +31,7 @@ use crate::views;
 pub fn router(app: Shared) -> Router {
     Router::new()
         .route("/api/profile", get(|s| simple(s, views::profile::profile)))
-        .route("/api/vector-map", get(|s, h| prepared(s, h, answers::fixed_map)))
+        .route("/api/vector-map", get(|s, h| prepared(s, h, Answers::fixed_map)))
         .route("/api/vector-map/match", get(|s| simple(s, views::map::map_match)))
         .route("/api/vector-map/user", get(|s| simple(s, views::map::map_user)))
         .route("/api/weights", get(|s| simple(s, views::profile::weights)).post(changes::post_weights).delete(changes::delete_weights))
@@ -48,7 +48,7 @@ pub fn router(app: Shared) -> Router {
         .route("/api/recommend", get(lists::recommend))
         .route("/api/recommend/steps", get(lists::steps))
         .route("/api/rec-log", get(|s| simple(s, views::profile::rec_log)))
-        .route("/api/shows", get(|s, h| prepared(s, h, answers::titles)))
+        .route("/api/shows", get(|s, h| prepared(s, h, Answers::titles)))
         .route("/api/poster/{*id}", get(pictures::poster))
         // A wildcard does not match an empty rest: "/next/" needs its own route
         .route("/next", get(old_address))
@@ -65,8 +65,9 @@ async fn simple(State(app): State<Shared>, work: fn(&Engine) -> Value) -> Json<V
 }
 
 /// A large answer that the server keeps with its gzip bytes and its ETag (see app/answers.rs)
-async fn prepared(State(app): State<Shared>, headers: HeaderMap, work: fn(&Engine) -> Arc<Prepared>) -> Response {
-    let prepared = compute(&app, work).await;
+async fn prepared(State(app): State<Shared>, headers: HeaderMap, work: fn(&Answers, &Engine) -> Arc<Prepared>) -> Response {
+    let shared = app.clone();
+    let prepared = compute(&app, move |engine| work(&shared.answers, engine)).await;
     crate::app::prepared::answer(&prepared, &headers)
 }
 
