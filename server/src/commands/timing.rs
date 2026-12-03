@@ -51,7 +51,7 @@ pub fn run(args: &[String]) -> Result<()> {
     let engine = Engine::load(&store)?;
     line("load", started.elapsed().as_secs_f64() * 1000.0);
 
-    // The first match computes the similarity columns of the liked shows (simcache.rs). The engine
+    // The first match computes the similarity columns of the liked shows (models/simcache.rs). The engine
     // keeps them, thus the match after a change of the user is faster: the lines below show it.
     let started = Instant::now();
     engine.match_percent();

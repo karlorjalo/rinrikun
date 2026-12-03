@@ -52,7 +52,7 @@ powershell -ExecutionPolicy Bypass -File scripts\restart_servers.ps1 -WebOnly # 
 
 `restart_servers.ps1` starts one Rust process that listens on two addresses: `127.0.0.1:8765` and `0.0.0.0:8771` (`-Addresses` selects other addresses), and the page server on `127.0.0.1:8780` (`-WebPort`). The Rust server passes each request that is not for `/api` on to the page server, thus the browser sees one address. The logs are `serve.log` and `web.log`. Use one server process: the server keeps your data in memory, and two processes would not agree after a change through one of them.
 
-Rebuilds are incremental: unchanged rows keep their embeddings. A change of the model or of the prompt (`server/src/build/embed.rs`) makes all embeddings old. The build also computes the map layout (about 30 seconds) and keeps it in the database until the embeddings change. The server loads the data again by itself when a build changed the database.
+Rebuilds are incremental: unchanged rows keep their embeddings. A change of the model or of the prompt (`server/src/commands/build/embed.rs`) makes all embeddings old. The build also computes the map layout (about 30 seconds) and keeps it in the database until the embeddings change. The server loads the data again by itself when a build changed the database.
 
 ### Automatic rebuild (Windows)
 

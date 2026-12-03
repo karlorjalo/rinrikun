@@ -1,4 +1,4 @@
-// The data of the API: the shapes of the answers of the Rust server (server/src/api.rs).
+// The data of the API: the shapes of the answers of the Rust server (server/src/views/).
 
 export type Tier = 'S' | 'A' | 'B' | 'C' | 'D';
 

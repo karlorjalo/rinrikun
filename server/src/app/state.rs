@@ -24,7 +24,7 @@ pub struct App {
     /// The time and the size of the database files after the last change of this server. The
     /// watcher does not load the data again for a change of this server.
     pub own_stamp: Mutex<Vec<Option<(SystemTime, u64)>>>,
-    /// The number of changes of this server (see warm_later)
+    /// The number of changes of this server (see app/warm.rs)
     pub changes: AtomicU64,
     /// The options of the last list without a seed: warm_later computes this list again after a change
     pub last_list: Mutex<Option<ListKey>>,

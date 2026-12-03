@@ -301,3 +301,16 @@ After the change:
   layers.
 - `README.md`, `server/README.md` and the comments that name a file get the new names. The plan
   document of 2026-11-19 is history and stays as it is.
+
+## The result (2026-12-03)
+
+The code has the structure of this document, with two differences:
+
+- `controllers/map.rs` does not exist. The three addresses of the map need no code of their own:
+  each is one line of the router with its view or its kept answer, as the other simple addresses.
+- `other_titles` stays a method of the engine (`models/engine/mod.rs`). It gives data (the other
+  titles of a row), not a JSON shape, and the offline test (`commands/evaluate.rs`) uses it.
+
+The checks 4 and 5 are tests now (`server/src/layers.rs`): they fail when a file of the serving
+code has more than 300 lines, or when a file uses a layer above its own. The longest file of the
+serving code has 248 lines.

@@ -16,20 +16,38 @@ program downloads ONNX Runtime one time (the crate `ort` 2.0.0-rc.13: the newer 
 1.92) and links it into the program. That build of ONNX Runtime has the DirectML provider; it needs
 `DirectML.dll` next to the program at run time.
 
+## The code
+
+`src/` is in layers. A file uses its own layer and the layers below it in this table:
+
+| Folder | What it has |
+|---|---|
+| `commands/`, `controllers/` | The commands of the program (`serve`, `build`, `evaluate`, `timing`), and the HTTP handlers of the server with the router. |
+| `app/` | What the handlers share while the server runs: the state, the kept answers, the load and the watch of the database. |
+| `views/` | The JSON shapes of the answers of the API. |
+| `models/`, `services/` | The model (the engine with its formulas, the lists, the changes of the data, the database), and the requests to AniList. |
+| `support/` | Small tools without knowledge of the app. |
+
+One request of the API goes through three files. For `GET /api/ratings`: the router in
+`controllers/mod.rs` has the address, `views/lists.rs` makes the JSON, and `models/engine/` has
+the data and the match. The model knows no JSON answer and no HTTP. The tests of `src/layers.rs`
+check the layers, and they check that no file of the serving code (`models`, `views`,
+`controllers`, `app`) has more than 300 lines.
+
 ## The server
 
 ```sh
 rinrikun serve <database> [--listen 127.0.0.1:8775]... [--root <project folder>] [--web <page server>] [--read-only]
 ```
 
-The server answers the API (`/api/...`, `src/api.rs` and `src/server.rs`) and passes each other GET
+The server answers the API (`/api/...`, `src/controllers/` and `src/views/`) and passes each other GET
 request on to the page server (`web/`, `node web/build`), thus the browser sees one address. The
 address of the page server is `--web`, or the environment variable `RINRIKUN_WEB`, or
 `http://127.0.0.1:8780`. An address below `/next` (the address of the page while it was new) gets
 a permanent redirect to the same address without `/next`. `--listen` can be given more than one
 time. The project folder has `anilist_cache/`; by default it is the folder of the database.
 
-The server changes the data of the user (`src/changes.rs`):
+The server changes the data of the user (`src/models/changes.rs`):
 
 - `POST /api/weights` and `DELETE /api/weights`: the tier of a show and of its counterparts.
 - `POST /api/watched`: a show marked as watched by hand.
@@ -51,9 +69,10 @@ More:
   days; a file without frames, or of a show that is not finished, for 7 days.
 - The poster of a library show without an AniList entry (`/api/poster/{id}`): the server passes it
   on from Jellyfin, as a small picture.
-- The server keeps its results in memory until the data changes: the match, the tier guess, the
-  lists without a seed, and the answers for the map and the titles (with gzip bytes and an ETag).
-  It also keeps the text similarity of each show to each liked show (`src/simcache.rs`, about
+- The server keeps its results in memory until the data changes: the engine keeps the match and
+  the tier guess, and `src/app/answers.rs` keeps the lists without a seed and the answers for
+  the map and the titles (with gzip bytes and an ETag). The engine also keeps the text
+  similarity of each show to each liked show (`src/models/simcache.rs`, about
   85 KB for each liked show): the vectors change only with a new load of the data. After a change
   of the user, the match takes about 50 ms (the first match after the start: about 330 ms).
 
@@ -63,7 +82,7 @@ More:
 rinrikun build [--root <project folder>] [--db <file>] [--refresh-anilist] [--pool-only]
 ```
 
-The steps (`src/build/`):
+The steps (`src/commands/build/`):
 
 1. The shows of the Jellyfin library (`secrets.json` in the project folder, or `JELLYFIN_API_KEY`
    and `JELLYFIN_USER_ID`).
@@ -96,7 +115,7 @@ neighbours of each show that are also its neighbours on the map).
 rinrikun evaluate [--db anime_vec.db] [--tiers] [--recent N] [--benchmark label]
 ```
 
-The hidden franchise test (`src/evaluate.rs`): hide a franchise that you rated (the engine forgets
+The hidden franchise test (`src/commands/evaluate.rs`): hide a franchise that you rated (the engine forgets
 that you own and rated its shows), compute the list of new franchises, and find the place of the
 hidden franchise in it. It measures if a rated S or A franchise comes back in the list. It cannot
 measure interest in a show from outside the library: the answers of the Discover deck measure that
@@ -117,7 +136,7 @@ The test reads only. On the real data it takes about 2 minutes.
 rinrikun timing <database>
 ```
 
-The time of each stage of the engine on the real data (`src/timing.rs`): the load, the match, the
+The time of each stage of the engine on the real data (`src/commands/timing.rs`): the load, the match, the
 tier guess, the candidates, the content score, the tier model, a list, a list with more variety,
 the steps of a list, and the JSON of the map and of the titles. Each value is the best of 3 runs.
 The command reads only. Run it before and after a change that must make the server faster.
@@ -133,5 +152,18 @@ history has the Python code and the comparison scripts (`server/compare/`).
 
 ## Tests
 
-`cargo test` runs the unit tests: the small number functions, the picture rules, the JSON format of
-the build, the title match, the id map, the grid and the t-SNE, and the summary of the offline test.
+`cargo test` runs the tests:
+
+- The unit tests: the small number functions, the picture rules, the JSON format of the build, the
+  title match, the id map, the grid and the t-SNE, and the summary of the offline test.
+- The golden test (`src/golden/`): it makes a database with 100 invented shows
+  (`src/commands/build/fixture.rs`), sends requests to the router in the same process, and
+  compares the status, the cache headers and each byte of each answer with a file in
+  `tests/golden/`. It covers each address of the API, the errors, the pages through a stand-in
+  page server, and each change of the data with its effect. For a change that must change an
+  answer, make the files again with `GOLDEN_WRITE=1 cargo test golden`, and read their diff.
+- The rules of the structure (`src/layers.rs`).
+
+For a change that must not change an answer, `scripts\perf\compare_servers.ps1` also compares two
+builds of the program on a full database: it starts them with `--read-only`, and it compares
+each GET answer of the API byte for byte.

@@ -31,7 +31,7 @@ impl Engine {
         let d_rows: Vec<usize> = self.owned_idx.iter().copied().filter(|&i| self.rows[i].tier.as_deref() == Some("D")).collect();
         let (liked, liked_w) = self.liked();
         // The text similarity of each show to each D show and to each liked show. The engine keeps
-        // these columns (simcache.rs): `column[j]` is the similarity of show j to the show of the
+        // these columns (models/simcache.rs): `column[j]` is the similarity of show j to the show of the
         // column, with the same bits as `dot(self.eff_row(j), self.eff_row(show))`.
         let d_columns = self.sims.get(&self.eff, self.dim, &d_rows);
         let liked_columns = self.sims.get(&self.eff, self.dim, &liked);

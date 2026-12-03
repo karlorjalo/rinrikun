@@ -3,7 +3,7 @@
 //!
 //! The test protects each answer of the API. It sends requests to the router in this process,
 //! and it compares the status, the cache headers and each byte of the body with a file. One file
-//! is one request with its answer. The invented database is build/fixture.rs.
+//! is one request with its answer. The invented database is commands/build/fixture.rs.
 //!
 //! A change of the code that must not change an answer: the test passes without a change of a
 //! file. A change that must change an answer: make the files again, and read their diff in git.

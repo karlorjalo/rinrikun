@@ -120,7 +120,7 @@ pub struct Engine {
     /// The group of each row for the year, the format, the number of episodes and the crowd score. -1 = not known.
     pub kind_codes: Vec<[i64; 4]>,
     cache: Resettable<Cache>,
-    /// The text similarity of each show to the liked shows and the D shows (simcache.rs). The
+    /// The text similarity of each show to the liked shows and the D shows (models/simcache.rs). The
     /// vectors do not change while this engine lives, thus a change of the user does not clear it.
     sims: SimColumns,
     /// The number that this engine got at its load, and the number of the data of the user as it

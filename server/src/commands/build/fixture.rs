@@ -1,4 +1,4 @@
-//! A small database with invented shows, for the tests of the server (see golden.rs).
+//! A small database with invented shows, for the tests of the server (see src/golden/).
 //!
 //! The rows go through the writer of the build, thus the database has the tables and the columns
 //! of a real build. The data has each case that the formulas of the engine use:
