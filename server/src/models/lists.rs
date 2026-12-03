@@ -7,8 +7,8 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use anyhow::{Context, Result};
 use rayon::prelude::*;
 
-use crate::engine::{Engine, LeaveOut, tier_value, watchable};
-use crate::math::{self, dot};
+use crate::models::engine::{Engine, LeaveOut, tier_value, watchable};
+use crate::models::math::{self, dot};
 
 /// Weight of the AniList user recommendations in the hybrid score
 const LINK_WEIGHT: f64 = 0.5;

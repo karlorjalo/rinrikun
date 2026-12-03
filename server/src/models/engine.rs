@@ -10,12 +10,12 @@ use nalgebra::{DMatrix, DVector};
 use rayon::prelude::*;
 use serde_json::Value;
 
-use crate::api::{ListKey, StepsKey};
-use crate::math::{self, Sparse, dot};
-use crate::memo::{Memo, MemoMap, Resettable};
-use crate::prepared::Prepared;
-use crate::simcache::SimColumns;
-use crate::store::{LogEntry, Row, Store};
+use crate::views::api::{ListKey, StepsKey};
+use crate::models::math::{self, Sparse, dot};
+use crate::support::memo::{Memo, MemoMap, Resettable};
+use crate::app::prepared::Prepared;
+use crate::models::simcache::SimColumns;
+use crate::models::store::{LogEntry, Row, Store};
 
 /// Centered cosine similarity at which the D-tier penalty starts
 const D_SIM_START: f64 = 0.5;
@@ -187,7 +187,7 @@ impl Engine {
         }
         let pos: HashMap<String, usize> = rows.iter().enumerate().map(|(i, r)| (r.id.clone(), i)).collect();
         let dismissed: HashSet<String> = store.dismissed_ids().into_iter().filter(|i| pos.contains_key(i)).collect();
-        let answers: Vec<(String, crate::store::Answer)> = store.interest().into_iter().filter(|(i, _)| pos.contains_key(i)).collect();
+        let answers: Vec<(String, crate::models::store::Answer)> = store.interest().into_iter().filter(|(i, _)| pos.contains_key(i)).collect();
         let interest: BTreeMap<String, i64> = answers.iter().map(|(i, a)| (i.clone(), a.value)).collect();
         let interest_source: HashMap<String, Option<String>> = answers.into_iter().map(|(i, a)| (i, a.source)).collect();
         let has_places = rows.iter().any(|r| r.popularity_place.is_some_and(|p| p != 0.0));

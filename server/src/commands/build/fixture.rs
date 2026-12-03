@@ -23,7 +23,7 @@ use serde_json::Value;
 use super::layout::{Layout, Region};
 use super::pyjson::Ordered;
 use super::{ShowRow, Writer};
-use crate::store::Store;
+use crate::models::store::Store;
 
 /// The number of anime of the catalog, and the number of values of an embedding
 const CATALOG: usize = 90;

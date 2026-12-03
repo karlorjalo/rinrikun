@@ -27,8 +27,8 @@ use axum::routing::get;
 use serde_json::Value;
 use tower::ServiceExt;
 
-use crate::build::fixture;
-use crate::lists::Random;
+use crate::commands::build::fixture;
+use crate::models::lists::Random;
 use crate::server;
 
 /// The headers of an answer that a file keeps

@@ -12,7 +12,7 @@ use std::time::{Duration, SystemTime};
 use anyhow::{Result, bail};
 use serde_json::{Value, json};
 
-use crate::anilist;
+use crate::services::anilist;
 
 const QUERY: &str = "query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { \
                      id status bannerImage trailer { id site thumbnail } streamingEpisodes { title thumbnail } } } }";
@@ -141,7 +141,7 @@ fn read_media(cache: &Path, anilist_id: i64, any_age: bool) -> Option<Value> {
         return Some(media);
     }
     let age_days = SystemTime::now().duration_since(modified).map(|d| d.as_secs_f64()).unwrap_or(0.0) / 86400.0;
-    let short = crate::store::truthy(&media["absent"])
+    let short = crate::models::store::truthy(&media["absent"])
         || anilist::unfinished(media["status"].as_str())
         || pictures_from_media(&media)["frames"].as_array().is_none_or(|f| f.is_empty());
     (age_days <= if short { SHORT_MAX_AGE_DAYS } else { MAX_AGE_DAYS }).then_some(media)
@@ -150,7 +150,7 @@ fn read_media(cache: &Path, anilist_id: i64, any_age: bool) -> Option<Value> {
 /// `_fetch`: ask AniList for the pictures of some anime
 fn fetch(ids: &[i64]) -> Result<Vec<Value>> {
     let data = anilist::post(QUERY, json!({ "ids": ids }), TIMEOUT)?;
-    let Some(page) = data.get("data").and_then(|d| d.get("Page")).filter(|p| crate::store::truthy(p)) else {
+    let Some(page) = data.get("data").and_then(|d| d.get("Page")).filter(|p| crate::models::store::truthy(p)) else {
         let text: String = data.to_string().chars().take(200).collect();
         bail!("AniList returned no data for ids {:?}: {text}", &ids[..ids.len().min(3)]);
     };

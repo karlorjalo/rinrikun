@@ -20,8 +20,8 @@ use std::time::Instant;
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 
-use crate::engine::{Engine, tier_value};
-use crate::store::Store;
+use crate::models::engine::{Engine, tier_value};
+use crate::models::store::Store;
 
 /// The state of the engine that a test changes, to put it back after the test
 struct Saved {

@@ -11,9 +11,9 @@ use std::time::Instant;
 
 use anyhow::{Result, bail};
 
-use crate::api::RecommendOptions;
-use crate::engine::{Engine, LeaveOut};
-use crate::store::Store;
+use crate::views::api::RecommendOptions;
+use crate::models::engine::{Engine, LeaveOut};
+use crate::models::store::Store;
 
 const RUNS: usize = 3;
 

@@ -30,8 +30,8 @@ use rusqlite::types::Value as SqlValue;
 use rusqlite::{Connection, params};
 use serde_json::Value;
 
-use crate::engine::Engine;
-use crate::store::Store;
+use crate::models::engine::Engine;
+use crate::models::store::Store;
 use pyjson::{Ordered, dumps, dumps_ordered};
 
 /// One row of the shows table, as the build makes it
@@ -165,7 +165,7 @@ impl Writer {
     /// `upsert_rows`: a new row is added, a row that is there gets the new values (not its
     /// text_hash and its embedding)
     fn upsert_rows(&mut self, rows: &[&ShowRow]) -> Result<()> {
-        let columns = crate::store::COLUMNS;
+        let columns = crate::models::store::COLUMNS;
         let updates: Vec<String> = columns.iter().filter(|c| **c != "id" && **c != "source").map(|c| format!("{c}=excluded.{c}")).collect();
         let statement = format!(
             "INSERT INTO shows ({}) VALUES ({}) ON CONFLICT(id) DO UPDATE SET {}",
@@ -365,13 +365,13 @@ pub fn run(args: &[String]) -> Result<()> {
     let store = Store::open_read_only(&options.db)?;
     let rows = store.load_rows()?;
     let hashes = writer.hashes()?;
-    let todo: Vec<(&crate::store::Row, String)> = rows
+    let todo: Vec<(&crate::models::store::Row, String)> = rows
         .iter()
         .map(|r| (r, embed::text_hash(&r.data)))
         .filter(|(r, hash)| hashes.get(&r.id).is_none_or(|(kept, has)| kept.as_deref() != Some(hash.as_str()) || !has))
         .collect();
     println!("embedding {} rows (skipped {} unchanged)", todo.len(), rows.len() - todo.len());
-    let missing: Vec<&str> = rows.iter().filter(|r| !r.data.get("overview").is_some_and(crate::store::truthy)).map(|r| r.data["title"].as_str().unwrap_or("")).collect();
+    let missing: Vec<&str> = rows.iter().filter(|r| !r.data.get("overview").is_some_and(crate::models::store::truthy)).map(|r| r.data["title"].as_str().unwrap_or("")).collect();
     if !missing.is_empty() {
         println!("WARNING rows without overview: {} e.g. {:?}", missing.len(), &missing[..missing.len().min(5)]);
     }
@@ -439,7 +439,7 @@ pub fn check(args: &[String]) -> Result<()> {
         let root = db.parent().map(Path::to_path_buf).unwrap_or_default();
         let mut embedder = embed::Embedder::load(&root)?;
         let step = (rows.len() / embed_count).max(1);
-        let sample: Vec<&crate::store::Row> = rows.iter().step_by(step).take(embed_count).filter(|r| raw.contains_key(&r.id)).collect();
+        let sample: Vec<&crate::models::store::Row> = rows.iter().step_by(step).take(embed_count).filter(|r| raw.contains_key(&r.id)).collect();
         let texts: Vec<String> = sample.iter().map(|r| embed::build_text(&r.data)).collect();
         let started = Instant::now();
         let vectors = embedder.embed(&texts)?;

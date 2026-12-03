@@ -24,13 +24,13 @@ use axum::routing::get;
 use serde_json::{Map, Value, json};
 use tower_http::compression::CompressionLayer;
 
-use crate::api::{ListKey, RecommendOptions};
-use crate::changes::Refused;
-use crate::engine::Engine;
-use crate::frames;
-use crate::lists::Random;
-use crate::prepared::Prepared;
-use crate::store::{Store, truthy};
+use crate::views::api::{ListKey, RecommendOptions};
+use crate::models::changes::Refused;
+use crate::models::engine::Engine;
+use crate::services::frames;
+use crate::models::lists::Random;
+use crate::app::prepared::Prepared;
+use crate::models::store::{Store, truthy};
 
 /// The headers of a request that go on to the page server, and the headers of its answer that come back
 const REQUEST_HEADERS: [&str; 6] = ["accept", "accept-language", "cookie", "if-none-match", "if-modified-since", "user-agent"];
@@ -249,7 +249,7 @@ async fn simple(State(app): State<Shared>, work: fn(&Engine) -> Value) -> Json<V
 /// A large answer that the engine keeps with its gzip bytes and its ETag (see prepared.rs)
 async fn prepared(State(app): State<Shared>, headers: HeaderMap, work: fn(&Engine) -> Arc<Prepared>) -> Response {
     let prepared = compute(&app, work).await;
-    crate::prepared::answer(&prepared, &headers)
+    crate::app::prepared::answer(&prepared, &headers)
 }
 
 async fn review_queue(State(app): State<Shared>, Query(p): Params) -> Answer {

@@ -42,7 +42,7 @@ fn first_texts(value: Option<&Value>, count: usize) -> Vec<String> {
 
 /// `build_text`: the text of a row for the model
 pub fn build_text(r: &Map<String, Value>) -> String {
-    let truthy = |key: &str| r.get(key).is_some_and(crate::store::truthy);
+    let truthy = |key: &str| r.get(key).is_some_and(crate::models::store::truthy);
     // `r.get('title_native') or r.get('title', '')`
     let name = if truthy("title_native") {
         value_text(r.get("title_native"))

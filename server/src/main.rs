@@ -11,32 +11,24 @@
 //!   rinrikun timing <database>
 //!       the time of each stage of the engine (reads only)
 
-mod anilist;
-mod api;
-mod build;
-mod changes;
-mod engine;
-mod evaluate;
-mod frames;
+mod app;
+mod commands;
 #[cfg(test)]
 mod golden;
-mod lists;
-mod math;
-mod memo;
-mod prepared;
+mod models;
 mod server;
-mod simcache;
-mod store;
-mod timing;
+mod services;
+mod support;
+mod views;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
         Some("serve") => server::run(&args[1..]),
-        Some("build") => build::run(&args[1..]),
-        Some("build-check") => build::check(&args[1..]),
-        Some("evaluate") => evaluate::run(&args[1..]),
-        Some("timing") => timing::run(&args[1..]),
+        Some("build") => commands::build::run(&args[1..]),
+        Some("build-check") => commands::build::check(&args[1..]),
+        Some("evaluate") => commands::evaluate::run(&args[1..]),
+        Some("timing") => commands::timing::run(&args[1..]),
         _ => {
             eprintln!(
                 "usage: rinrikun serve <database> [--listen address]... [--root folder] [--web address] [--read-only]

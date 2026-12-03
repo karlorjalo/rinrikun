@@ -3,10 +3,10 @@
 use anyhow::Result;
 use serde_json::{Map, Value, json};
 
-use crate::engine::{Engine, display_similarity};
-use crate::lists::{Random, Recommendation};
-use crate::math::round1;
-use crate::store::truthy;
+use crate::models::engine::{Engine, display_similarity};
+use crate::models::lists::{Random, Recommendation};
+use crate::models::math::round1;
+use crate::models::store::truthy;
 
 /// The options of a list of recommendations
 pub struct RecommendOptions<'a> {

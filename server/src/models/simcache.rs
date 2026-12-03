@@ -13,8 +13,8 @@ use std::sync::Arc;
 
 use rayon::prelude::*;
 
-use crate::math::dot;
-use crate::memo::MemoMap;
+use crate::models::math::dot;
+use crate::support::memo::MemoMap;
 
 /// The similarity columns of an engine. A column is 4 bytes for each show (about 85 KB for
 /// 21 000 shows). The engine asks only for the columns of the shows that the user rated, thus
@@ -54,7 +54,7 @@ impl SimColumns {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::math::dot;
+    use crate::models::math::dot;
     use std::sync::Arc;
 
     const DIM: usize = 11;

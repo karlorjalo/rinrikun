@@ -6,8 +6,8 @@ use std::collections::{HashMap, HashSet};
 use serde_json::Value;
 
 use super::tsne;
-use crate::engine::Engine;
-use crate::lists::Random;
+use crate::models::engine::Engine;
+use crate::models::lists::Random;
 
 /// The method of the layout. It is part of the signature: a change makes the kept layouts old.
 pub const VERSION: &str = "tsne-v3-grid";

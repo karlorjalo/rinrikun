@@ -5,8 +5,8 @@
 use anyhow::{Result, bail};
 use serde_json::{Value, json};
 
-use crate::engine::Engine;
-use crate::store::Store;
+use crate::models::engine::Engine;
+use crate::models::store::Store;
 
 /// The weight of each tier. Another tier has the weight 1.
 fn tier_weight(tier: &str) -> f64 {

@@ -10,7 +10,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
 
 use super::ShowRow;
-use crate::anilist;
+use crate::services::anilist;
 
 /// The fields of one anime. The page query and the id query use the same fields.
 const MEDIA_FIELDS: &str = "id title { romaji english native } format seasonYear startDate { year } status episodes genres
@@ -85,7 +85,7 @@ pub fn row_from_media(m: &Value) -> ShowRow {
     let tags: Vec<&Value> = m.get("tags").and_then(Value::as_array).map(|t| t.iter().collect()).unwrap_or_default();
     // `(averageScore or 0) / 10.0 or None`
     let score = m.get("averageScore").and_then(Value::as_f64).map(|s| s / 10.0).filter(|s| *s != 0.0);
-    let year = m.get("seasonYear").filter(|v| crate::store::truthy(v)).cloned().or_else(|| m.pointer("/startDate/year").cloned()).filter(|v| !v.is_null());
+    let year = m.get("seasonYear").filter(|v| crate::models::store::truthy(v)).cloned().or_else(|| m.pointer("/startDate/year").cloned()).filter(|v| !v.is_null());
     ShowRow {
         id: format!("al:{id}"),
         source: "anilist".into(),
@@ -132,7 +132,7 @@ fn with_retries(what: &str, mut work: impl FnMut() -> Result<Value>) -> Result<V
 }
 
 fn has_page(data: &Value) -> bool {
-    data.get("data").and_then(|d| d.get("Page")).is_some_and(crate::store::truthy)
+    data.get("data").and_then(|d| d.get("Page")).is_some_and(crate::models::store::truthy)
 }
 
 fn fetch_page(page: u32) -> Result<Value> {
