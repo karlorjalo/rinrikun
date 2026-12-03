@@ -1,0 +1,67 @@
+//! The handlers for the lists: the recommendations, their steps, the similar shows and the
+//! Discover deck.
+
+use axum::Json;
+use axum::extract::{Query, State};
+use axum::http::StatusCode;
+
+use super::error::{Answer, ApiError, invalid, not_found};
+use super::params::{Params, choice, flag, whole};
+use crate::app::state::{Shared, change, compute};
+use crate::models::lists::Random;
+use crate::views::api::{ListKey, RecommendOptions};
+
+pub(super) async fn recommend(State(app): State<Shared>, Query(p): Params) -> Answer {
+    let k = whole(&p, "k", 20, 1, 100)?;
+    let seed = p.get("seed").filter(|s| !s.is_empty()).cloned();
+    let diverse = choice(&p, "mode", "hybrid", &["hybrid", "diverse"])? == "diverse";
+    let new_only = flag(&p, "new_only", false)?;
+    let usual = choice(&p, "kinds", "all", &["all", "usual"])? == "usual";
+    let links = flag(&p, "links", true)?;
+    let has_seed = seed.is_some();
+    let list = compute(&app, move |e| {
+        if seed.as_ref().is_some_and(|s| !e.pos.contains_key(s)) {
+            return Err(not_found("unknown seed"));
+        }
+        let options = RecommendOptions { k, seed: seed.as_deref(), diverse, new_only, usual, links };
+        e.api_recommend(&options).map(Json).map_err(|err| ApiError(StatusCode::INTERNAL_SERVER_ERROR, err.to_string()))
+    })
+    .await?;
+    // The log of a list without a seed, with its formula (the API of the Recommendations tab shows
+    // it). A list from the cache of the engine goes into the log too.
+    if !has_seed {
+        *app.last_list.lock().unwrap() = Some(ListKey { k, diverse, new_only, usual, links });
+    }
+    if !has_seed && app.store.is_some() {
+        let shows = list.0.clone();
+        let kinds = format!("{}{}", if usual { "usual" } else { "all" }, if links { "" } else { ", no links" });
+        change(&app, move |e, s| e.log_list(s, &shows, &kinds)).await?;
+    }
+    Ok(list)
+}
+
+pub(super) async fn steps(State(app): State<Shared>, Query(p): Params) -> Answer {
+    let k = whole(&p, "k", 40, 1, 100)?;
+    let new_only = flag(&p, "new_only", true)?;
+    let usual = choice(&p, "kinds", "all", &["all", "usual"])? == "usual";
+    let links = flag(&p, "links", true)?;
+    Ok(Json(compute(&app, move |e| e.api_steps(k, usual, links, new_only)).await))
+}
+
+pub(super) async fn similar(State(app): State<Shared>, Query(p): Params) -> Answer {
+    let id = p.get("id").cloned().ok_or_else(|| invalid("id"))?;
+    let k = whole(&p, "k", 24, 1, 100)?;
+    compute(&app, move |e| {
+        if !e.pos.contains_key(&id) {
+            return Err(not_found("unknown id"));
+        }
+        e.api_similar(&id, k).map(Json).map_err(|err| ApiError(StatusCode::INTERNAL_SERVER_ERROR, err.to_string()))
+    })
+    .await
+}
+
+pub(super) async fn discover(State(app): State<Shared>, Query(p): Params) -> Answer {
+    let count = whole(&p, "count", 12, 1, 50)?;
+    let seed = app.random.lock().unwrap().unit().to_bits();
+    Ok(Json(compute(&app, move |e| e.api_discover(count, &mut Random::new(seed))).await))
+}

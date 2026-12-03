@@ -13,10 +13,10 @@
 
 mod app;
 mod commands;
+mod controllers;
 #[cfg(test)]
 mod golden;
 mod models;
-mod server;
 mod services;
 mod support;
 mod views;
@@ -24,7 +24,7 @@ mod views;
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
-        Some("serve") => server::run(&args[1..]),
+        Some("serve") => commands::serve::run(&args[1..]),
         Some("build") => commands::build::run(&args[1..]),
         Some("build-check") => commands::build::check(&args[1..]),
         Some("evaluate") => commands::evaluate::run(&args[1..]),

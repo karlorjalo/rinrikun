@@ -27,9 +27,11 @@ use axum::routing::get;
 use serde_json::Value;
 use tower::ServiceExt;
 
+use crate::app::reload::load;
+use crate::app::state::App;
 use crate::commands::build::fixture;
+use crate::controllers::router;
 use crate::models::lists::Random;
-use crate::server;
 
 /// The headers of an answer that a file keeps
 const KEPT_HEADERS: [&str; 6] = ["cache-control", "content-encoding", "content-type", "etag", "location", "vary"];
@@ -155,8 +157,8 @@ impl Server {
         std::fs::write(frames.join("110.json"), r#"{"id": 110, "status": "RELEASING", "bannerImage": null, "trailer": null, "streamingEpisodes": []}"#).unwrap();
         let db = folder.join("shows.db");
         fixture::write(&db, other).unwrap();
-        let engine = server::load(&db).unwrap();
-        let app = server::new_app(engine, db, folder, other.into(), changes, Random::new(2026)).unwrap();
+        let engine = load(&db).unwrap();
+        let app = App::new(engine, db, folder, other.into(), changes, Random::new(2026)).unwrap();
         let files = project.join("tests").join("golden").join(name);
         let write_files = std::env::var_os("GOLDEN_WRITE").is_some();
         if write_files {
@@ -165,7 +167,7 @@ impl Server {
         }
         let actual = project.join("target").join("golden-actual").join(name);
         let _ = std::fs::remove_dir_all(&actual);
-        Server { router: server::router(app), files, actual, count: 0, write_files, day: today(), differences: Vec::new(), used: Vec::new() }
+        Server { router: router(app), files, actual, count: 0, write_files, day: today(), differences: Vec::new(), used: Vec::new() }
     }
 
     async fn get(&mut self, name: &str, path: &str) -> Answer {
