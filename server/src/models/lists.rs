@@ -28,6 +28,16 @@ pub const DISCOVER_GROUPS: [(f64, f64); 4] = [(99.0, 0.25), (95.0, 0.25), (80.0,
 /// The weight of the relevance in the diverse list (maximal marginal relevance)
 const DIVERSE_LAMBDA: f64 = 0.65;
 
+/// The options of a list of recommendations
+pub struct RecommendOptions<'a> {
+    pub k: usize,
+    pub seed: Option<&'a str>,
+    pub diverse: bool,
+    pub new_only: bool,
+    pub usual: bool,
+    pub links: bool,
+}
+
 /// One recommendation
 pub struct Recommendation {
     pub row: usize,

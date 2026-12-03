@@ -11,9 +11,10 @@ use std::time::Instant;
 
 use anyhow::{Result, bail};
 
-use crate::views::api::RecommendOptions;
 use crate::models::engine::{Engine, LeaveOut};
+use crate::models::lists::RecommendOptions;
 use crate::models::store::Store;
+use crate::views;
 
 const RUNS: usize = 3;
 
@@ -79,11 +80,11 @@ pub fn run(args: &[String]) -> Result<()> {
     // without the cache: the API keeps a list until the data changes, and runs 2 and 3 would only
     // read the cache.
     let list = |diverse: bool| RecommendOptions { k: 40, seed: None, diverse, new_only: true, usual: true, links: true };
-    line("list", best_ok(|| engine.compute_recommend(&list(false)).map(|v| v.to_string().len()))?);
-    line("list with variety", best_ok(|| engine.compute_recommend(&list(true)).map(|v| v.to_string().len()))?);
-    line("steps", best(|| engine.compute_steps(40, true, true, true)));
-    line("vector map JSON", best_ok(|| Ok(serde_json::to_vec(&engine.api_vector_map())?.len()))?);
-    line("titles JSON", best_ok(|| Ok(serde_json::to_vec(&engine.api_titles())?.len()))?);
+    line("list", best_ok(|| views::lists::recommend(&engine, &list(false)).map(|v| v.to_string().len()))?);
+    line("list with variety", best_ok(|| views::lists::recommend(&engine, &list(true)).map(|v| v.to_string().len()))?);
+    line("steps", best(|| views::lists::steps(&engine, 40, true, true, true)));
+    line("vector map JSON", best_ok(|| Ok(serde_json::to_vec(&views::map::vector_map(&engine))?.len()))?);
+    line("titles JSON", best_ok(|| Ok(serde_json::to_vec(&views::map::titles(&engine))?.len()))?);
     Ok(())
 }
 

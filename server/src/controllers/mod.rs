@@ -23,30 +23,32 @@ use tower_http::compression::CompressionLayer;
 
 use self::error::{not_found, wrong_method};
 use crate::app::prepared::Prepared;
+use crate::app::answers;
 use crate::app::state::{Shared, compute};
 use crate::models::engine::Engine;
+use crate::views;
 
 pub fn router(app: Shared) -> Router {
     Router::new()
-        .route("/api/profile", get(|s| simple(s, Engine::api_profile)))
-        .route("/api/vector-map", get(|s, h| prepared(s, h, Engine::prepared_vector_map)))
-        .route("/api/vector-map/match", get(|s| simple(s, Engine::api_map_match)))
-        .route("/api/vector-map/user", get(|s| simple(s, Engine::api_map_user)))
-        .route("/api/weights", get(|s| simple(s, Engine::api_weights)).post(changes::post_weights).delete(changes::delete_weights))
+        .route("/api/profile", get(|s| simple(s, views::profile::profile)))
+        .route("/api/vector-map", get(|s, h| prepared(s, h, answers::fixed_map)))
+        .route("/api/vector-map/match", get(|s| simple(s, views::map::map_match)))
+        .route("/api/vector-map/user", get(|s| simple(s, views::map::map_user)))
+        .route("/api/weights", get(|s| simple(s, views::profile::weights)).post(changes::post_weights).delete(changes::delete_weights))
         .route("/api/review-queue", get(shows::review_queue))
-        .route("/api/ratings", get(|s| simple(s, Engine::api_ratings)))
-        .route("/api/watched", get(|s| simple(s, Engine::api_watched)).post(changes::post_watched))
-        .route("/api/dismissed", get(|s| simple(s, Engine::api_dismissed)).post(changes::post_dismissed))
+        .route("/api/ratings", get(|s| simple(s, views::lists::ratings)))
+        .route("/api/watched", get(|s| simple(s, views::lists::watched)).post(changes::post_watched))
+        .route("/api/dismissed", get(|s| simple(s, views::lists::dismissed)).post(changes::post_dismissed))
         .route("/api/discover", get(lists::discover))
-        .route("/api/interest", get(|s| simple(s, Engine::api_watch_list)).post(changes::post_interest))
-        .route("/api/interest/results", get(|s| simple(s, Engine::api_interest_results)))
+        .route("/api/interest", get(|s| simple(s, views::lists::watch_list)).post(changes::post_interest))
+        .route("/api/interest/results", get(|s| simple(s, views::profile::interest_results)))
         .route("/api/frames", get(pictures::pictures))
         .route("/api/similar", get(lists::similar))
         .route("/api/show/{*id}", get(shows::show))
         .route("/api/recommend", get(lists::recommend))
         .route("/api/recommend/steps", get(lists::steps))
-        .route("/api/rec-log", get(|s| simple(s, Engine::api_rec_log)))
-        .route("/api/shows", get(|s, h| prepared(s, h, Engine::prepared_titles)))
+        .route("/api/rec-log", get(|s| simple(s, views::profile::rec_log)))
+        .route("/api/shows", get(|s, h| prepared(s, h, answers::titles)))
         .route("/api/poster/{*id}", get(pictures::poster))
         // A wildcard does not match an empty rest: "/next/" needs its own route
         .route("/next", get(old_address))
@@ -62,7 +64,7 @@ async fn simple(State(app): State<Shared>, work: fn(&Engine) -> Value) -> Json<V
     Json(compute(&app, work).await)
 }
 
-/// A large answer that the engine keeps with its gzip bytes and its ETag (see app/prepared.rs)
+/// A large answer that the server keeps with its gzip bytes and its ETag (see app/answers.rs)
 async fn prepared(State(app): State<Shared>, headers: HeaderMap, work: fn(&Engine) -> Arc<Prepared>) -> Response {
     let prepared = compute(&app, work).await;
     crate::app::prepared::answer(&prepared, &headers)

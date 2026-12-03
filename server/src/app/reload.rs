@@ -6,6 +6,7 @@ use std::time::{Duration, SystemTime};
 
 use anyhow::Result;
 
+use crate::app::answers;
 use crate::app::state::Shared;
 use crate::models::engine::Engine;
 use crate::models::store::Store;
@@ -30,7 +31,7 @@ pub fn load(db: &Path) -> Result<Engine> {
     engine.match_percent();
     engine.tier_guess();
     // The fixed part of the map takes about 0.4 s to make: the first visit of the Profile tab does not wait for it
-    engine.prepared_vector_map();
+    answers::fixed_map(&engine);
     Ok(engine)
 }
 

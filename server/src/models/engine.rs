@@ -10,7 +10,7 @@ use nalgebra::{DMatrix, DVector};
 use rayon::prelude::*;
 use serde_json::Value;
 
-use crate::views::api::{ListKey, StepsKey};
+use crate::app::answers::{ListKey, StepsKey};
 use crate::models::math::{self, Sparse, dot};
 use crate::support::memo::{Memo, MemoMap, Resettable};
 use crate::app::prepared::Prepared;
@@ -54,11 +54,6 @@ pub fn tier_value(tier: Option<&str>) -> Option<f64> {
         "D" => Some(0.0),
         _ => None,
     }
-}
-
-/// `display_similarity`: a centered cosine (-1 to 1) as a percentage (0 to 100)
-pub fn display_similarity(sim: f32) -> f64 {
-    math::round1((1.0 + sim as f64) * 50.0)
 }
 
 /// `_watchable`: the show can be a recommendation. It is released, and it is not a music video.
@@ -171,7 +166,7 @@ pub struct Engine {
     /// The text similarity of each show to the liked shows and the D shows (simcache.rs). The
     /// vectors do not change while this engine lives, thus a change of the user does not clear it.
     sims: SimColumns,
-    /// The answer for the fixed part of the map (see `prepared_vector_map`)
+    /// The answer for the fixed part of the map (see `cached_fixed_map`)
     fixed_map: Memo<Arc<Prepared>>,
     /// The match of each card that the Discover deck gave, until the user answers it
     pub deck_match: Mutex<HashMap<String, f32>>,
@@ -363,15 +358,14 @@ impl Engine {
         self.sims.len()
     }
 
-    /// The answer of /api/vector-map (the fixed part of the map), made one time and kept while
-    /// this engine lives: a change of the user does not change it
-    pub(crate) fn prepared_vector_map(&self) -> Arc<Prepared> {
-        self.fixed_map.get_or_compute(|| Arc::new(Prepared::new(&self.api_vector_map())))
+    /// The answer for the fixed part of the map: made one time and kept while this engine lives
+    pub(crate) fn cached_fixed_map(&self, compute: impl FnOnce() -> Arc<Prepared>) -> Arc<Prepared> {
+        self.fixed_map.get_or_compute(compute)
     }
 
     /// The answer of /api/shows: from the cache, or made and kept
-    pub(crate) fn prepared_titles(&self) -> Arc<Prepared> {
-        self.cache.get().titles.get_or_compute(|| Arc::new(Prepared::new(&self.api_titles())))
+    pub(crate) fn cached_titles(&self, compute: impl FnOnce() -> Arc<Prepared>) -> Arc<Prepared> {
+        self.cache.get().titles.get_or_compute(compute)
     }
 
     /// A list of recommendations without a seed: from the cache, or computed and kept
@@ -409,6 +403,29 @@ impl Engine {
             }
         }
         i
+    }
+
+    /// `other_titles`: the titles of a row that are not its two main titles, for the search
+    pub fn other_titles(&self, j: usize) -> Vec<String> {
+        let r = &self.rows[j];
+        let text = |row: usize, key: &str| self.rows[row].data.get(key).and_then(|v| v.as_str()).map(str::to_string);
+        let mut names = vec![text(j, "title_english")];
+        if r.source == "library" {
+            for &other in &self.counterparts[j] {
+                names.extend([text(other, "title"), text(other, "title_english"), text(other, "title_native")]);
+            }
+        }
+        let key = |s: &str| s.trim().to_lowercase();
+        let mut seen: Vec<String> = vec![key(&text(j, "title").unwrap_or_default()), key(&text(j, "title_native").unwrap_or_default())];
+        let mut out = Vec::new();
+        for name in names.into_iter().flatten() {
+            let name = name.trim().to_string();
+            if !name.is_empty() && !seen.contains(&name.to_lowercase()) {
+                seen.push(name.to_lowercase());
+                out.push(name);
+            }
+        }
+        out
     }
 
     /// `_refused`: the user removed the show, or answered "not interested"

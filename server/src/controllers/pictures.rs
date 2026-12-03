@@ -24,7 +24,7 @@ pub(super) async fn pictures(State(app): State<Shared>, Query(p): Params) -> Ans
         let mut wanted: Vec<(String, i64)> = Vec::new();
         for id in ids.split(',') {
             let Some(&j) = e.pos.get(id) else { continue };
-            if let Some(anilist) = e.public_row(j)["anilist_id"].as_i64() {
+            if let Some(anilist) = e.rows[e.tag_source(j)].data["anilist_id"].as_i64() {
                 if !wanted.iter().any(|(w, _)| w == id) {
                     wanted.push((id.to_string(), anilist));
                 }
