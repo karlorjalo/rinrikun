@@ -1,0 +1,7 @@
+GET /api/show/al:142
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"anilist_id":142,"dismissed":0,"episodes":24,"format":"tv","genres":["Fantasy","Adventure"],"id":"al:142","interest":null,"library_id":"jf:a07","manual_watched":0,"match":14.0,"overview":"An invented show about a crimson lantern.","owned":1,"popularity_place":42,"poster":"https://img.example/cover/142.jpg","relations":[141],"score":9.2,"seasons":[],"source":"anilist","status":"RELEASING","studios":["Studio East"],"tag_ranks":[93,67,84],"tags":["Isekai","Dragons","Swordplay"],"tier":"S","tier_guess":null,"title":"Crimson Lantern","title_english":"The Crimson Lantern","title_native":"ものがたり142","tmdbid":null,"weight":2.0,"year":2000}

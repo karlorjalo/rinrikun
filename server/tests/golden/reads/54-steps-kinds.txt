@@ -1,0 +1,7 @@
+GET /api/recommend/steps?kinds=none
+
+422
+content-type: application/json
+vary: accept-encoding
+
+{"detail":"the value of kinds is not valid"}

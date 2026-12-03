@@ -1,0 +1,9 @@
+POST /api/interest
+content-type: application/json
+{"id":"al:106","value":true}
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"counts":{"interested":7,"not_interested":3},"dismissed":0,"id":"al:106","interest":1}

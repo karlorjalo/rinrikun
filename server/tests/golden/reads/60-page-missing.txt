@@ -1,0 +1,8 @@
+GET /no-such-page
+user-agent: golden-test
+
+404
+content-type: text/plain; charset=utf-8
+vary: accept-encoding
+
+the stand-in server has no such page

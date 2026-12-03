@@ -1,0 +1,7 @@
+GET /api/show/jf:a01
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"anilist_id":103,"dismissed":0,"episodes":null,"format":"series","genres":["Animation","Action"],"id":"jf:a01","interest":null,"library_id":null,"library_score":6.5,"manual_watched":0,"match":18.6,"overview":"A show of the invented library.","owned":1,"popularity_place":null,"poster":"https://img.example/cover/103.jpg","relations":[],"score":8.9,"seasons":[1],"source":"library","status":null,"studios":["Studio North"],"tag_ranks":[],"tags":[],"tier":"B","tier_guess":null,"title":"The Quiet Harbor","title_english":null,"title_native":"The Quiet Harbor","tmdbid":"55000","weight":1.0,"year":2001}

@@ -1,0 +1,7 @@
+GET /api/show/al:155
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"anilist_id":155,"dismissed":0,"episodes":2,"format":"special","genres":["Action","Adventure"],"id":"al:155","interest":1,"library_id":null,"manual_watched":1,"match":93.0,"overview":"An invented show about a paper archive.","owned":1,"popularity_place":55,"poster":"https://img.example/cover/155.jpg","relations":[],"score":9.3,"seasons":[],"source":"anilist","status":"FINISHED","studios":["Studio South"],"tag_ranks":[99,56],"tags":["Super Power","Swordplay"],"tier":"A","tier_guess":null,"title":"Paper Archive","title_english":"","title_native":"ものがたり155","tmdbid":null,"weight":1.5,"year":2013}

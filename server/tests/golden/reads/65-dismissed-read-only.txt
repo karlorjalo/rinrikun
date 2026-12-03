@@ -1,0 +1,9 @@
+POST /api/dismissed
+content-type: application/json
+{"id":"al:110"}
+
+405
+content-type: application/json
+vary: accept-encoding
+
+{"detail":"this server only reads: start it without --read-only to change the data"}

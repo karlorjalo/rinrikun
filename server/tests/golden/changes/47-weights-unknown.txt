@@ -1,0 +1,8 @@
+POST /api/weights
+content-type: application/json
+{"id":"nope","tier":"A"}
+
+404
+content-type: application/json
+
+{"detail":"unknown show id"}

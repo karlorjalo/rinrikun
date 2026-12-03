@@ -1,0 +1,8 @@
+PUT /api/weights
+content-type: application/json
+{}
+
+405
+content-type: application/json
+
+{"detail":"Method Not Allowed"}

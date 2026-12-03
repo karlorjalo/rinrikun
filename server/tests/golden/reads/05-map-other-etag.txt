@@ -1,0 +1,10 @@
+GET /api/vector-map
+if-none-match: "an-old-version"
+
+200
+cache-control: no-cache
+content-type: application/json
+etag: "8db8698930c7110489c0b659394f3720422e8e10"
+vary: accept-encoding
+
+sha1 8db8698930c7110489c0b659394f3720422e8e10 of 22527 bytes

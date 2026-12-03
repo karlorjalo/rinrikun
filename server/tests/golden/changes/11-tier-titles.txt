@@ -1,0 +1,10 @@
+GET /api/shows
+if-none-match: "e5cecac12a8487e3cebfa331d4b9cbe000d80752"
+
+200
+cache-control: no-cache
+content-type: application/json
+etag: "c6eed4c0e4fe60b9d87c4761c31829201e629962"
+vary: accept-encoding
+
+sha1 c6eed4c0e4fe60b9d87c4761c31829201e629962 of 21105 bytes

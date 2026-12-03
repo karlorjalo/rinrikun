@@ -1,0 +1,7 @@
+GET /api/frames?ids=al:103,jf:a02,jf:a08,nope,al:103
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"al:103":{"banner":"https://img.example/banner/103.jpg","frames":[{"label":"Episode 1","large":"https://img.example/episode/1.jpg","small":"https://img.example/episode/1.jpg"},{"label":"Episode 2","large":"https://img.example/episode/2.jpg","small":"https://img.example/episode/2.jpg"},{"label":"Trailer","large":"https://i.ytimg.com/vi/abcdefgh/maxres1.jpg","small":"https://i.ytimg.com/vi/abcdefgh/mq1.jpg"},{"label":"Trailer","large":"https://i.ytimg.com/vi/abcdefgh/maxres2.jpg","small":"https://i.ytimg.com/vi/abcdefgh/mq2.jpg"},{"label":"Trailer","large":"https://i.ytimg.com/vi/abcdefgh/maxres3.jpg","small":"https://i.ytimg.com/vi/abcdefgh/mq3.jpg"}],"trailer":"https://www.youtube.com/watch?v=abcdefgh"},"jf:a02":{"banner":null,"frames":[],"trailer":null}}

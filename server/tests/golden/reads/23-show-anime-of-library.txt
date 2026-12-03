@@ -1,0 +1,7 @@
+GET /api/show/al:103
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"anilist_id":103,"dismissed":0,"episodes":1,"format":"movie","genres":["Comedy","Slice of Life"],"id":"al:103","interest":null,"library_id":"jf:a01","manual_watched":0,"match":18.6,"overview":"An invented show about a quiet harbor.","owned":1,"popularity_place":3,"poster":"https://img.example/cover/103.jpg","relations":[],"score":8.9,"seasons":[],"source":"anilist","status":"FINISHED","studios":["Studio South"],"tag_ranks":[66,40,57],"tags":["School","Episodic","Food"],"tier":"B","tier_guess":null,"title":"Quiet Harbor","title_english":"The Quiet Harbor","title_native":"ものがたり103","tmdbid":null,"weight":1.0,"year":2000}

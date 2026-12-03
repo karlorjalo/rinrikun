@@ -1,0 +1,6 @@
+GET /next
+
+308
+location: /
+
+

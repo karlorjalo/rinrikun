@@ -1,0 +1,7 @@
+GET /api/show/al:162
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"anilist_id":162,"dismissed":0,"episodes":24,"format":"ona","genres":["Romance","Drama"],"id":"al:162","interest":null,"library_id":null,"manual_watched":0,"match":39.5,"overview":"An invented show about a crimson meadow.","owned":0,"popularity_place":62,"poster":"https://img.example/cover/162.jpg","relations":[],"score":7.2,"seasons":[],"source":"anilist","status":"FINISHED","studios":["Studio East"],"tag_ranks":[53,70,44],"tags":["School","Love Triangle","Female Protagonist"],"tier":null,"tier_guess":"B","title":"Crimson Meadow","title_english":"The Crimson Meadow","title_native":"ものがたり162","tmdbid":null,"weight":1.0,"year":2023}

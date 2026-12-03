@@ -1,0 +1,7 @@
+GET /api/poster/jf:a08
+
+200
+cache-control: max-age=86400
+content-type: image/png
+
+the poster of a08 with maxWidth=400&quality=90

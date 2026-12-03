@@ -1,0 +1,9 @@
+GET /api/ratings
+accept-encoding: gzip
+
+200
+content-encoding: gzip
+content-type: application/json
+vary: accept-encoding
+
+sha1 1ea62b04223a97dad06f25edd5f4e9200c78812f of 13009 bytes

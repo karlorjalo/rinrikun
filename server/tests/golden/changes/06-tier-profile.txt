@@ -1,0 +1,7 @@
+GET /api/profile
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"library_count":10,"manual_count":19,"owned_count":29,"tier_summary":{"A":6,"B":7,"C":4,"D":4,"S":4,"unrated":4},"total_count":100}

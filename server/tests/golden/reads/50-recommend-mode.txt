@@ -1,0 +1,7 @@
+GET /api/recommend?mode=other
+
+422
+content-type: application/json
+vary: accept-encoding
+
+{"detail":"the value of mode is not valid"}

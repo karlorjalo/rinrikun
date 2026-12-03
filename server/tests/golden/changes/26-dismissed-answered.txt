@@ -1,0 +1,9 @@
+POST /api/dismissed
+content-type: application/json
+{"dismissed":true,"id":"al:120"}
+
+200
+content-type: application/json
+vary: accept-encoding
+
+{"dismissed":true,"id":"al:120"}

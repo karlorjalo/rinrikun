@@ -1,0 +1,6 @@
+GET /api/poster/nope
+
+404
+content-type: application/json
+
+{"detail":"no poster"}

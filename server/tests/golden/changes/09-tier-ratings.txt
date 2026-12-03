@@ -1,0 +1,7 @@
+GET /api/ratings
+
+200
+content-type: application/json
+vary: accept-encoding
+
+sha1 f24c2e110550fcf7a607fd7805f2a60092e1691f of 13538 bytes

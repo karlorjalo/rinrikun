@@ -1,0 +1,7 @@
+POST /api/watched
+
+415
+content-type: text/plain; charset=utf-8
+vary: accept-encoding
+
+Expected request with `Content-Type: application/json`

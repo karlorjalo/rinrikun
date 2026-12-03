@@ -1,0 +1,7 @@
+GET /api/recommend?k=0
+
+422
+content-type: application/json
+vary: accept-encoding
+
+{"detail":"the value of k is not valid"}
