@@ -2,25 +2,28 @@
 
 use axum::Json;
 use axum::extract::{Query, State};
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use super::error::{Answer, invalid};
 use super::params::{Params, known_id, yes};
 use crate::app::state::{Shared, change};
 use crate::models::store::truthy;
+use crate::views;
 
 /// POST /api/weights {id, tier}: give a show a tier. A tier of null takes the tier away.
 pub(super) async fn post_weights(State(app): State<Shared>, Json(body): Json<Value>) -> Answer {
     let id = known_id(&app, body["id"].as_str())?;
     let tier = body["tier"].as_str().map(str::to_string);
-    Ok(Json(change(&app, move |e, s| e.set_show_tier(s, &id, tier.as_deref())).await?))
+    let changed = change(&app, move |e, s| e.set_show_tier(s, &id, tier.as_deref())).await?;
+    Ok(Json(views::changes::tier(&changed)))
 }
 
 /// DELETE /api/weights?id=...: take the tier away
 pub(super) async fn delete_weights(State(app): State<Shared>, Query(p): Params) -> Answer {
     let id = p.get("id").ok_or_else(|| invalid("id"))?;
     let id = known_id(&app, Some(id))?;
-    Ok(Json(change(&app, move |e, s| e.set_show_tier(s, &id, None)).await?))
+    let changed = change(&app, move |e, s| e.set_show_tier(s, &id, None)).await?;
+    Ok(Json(views::changes::tier(&changed)))
 }
 
 /// POST /api/watched {id, watched}: mark a show as watched, or take the mark away
@@ -29,7 +32,7 @@ pub(super) async fn post_watched(State(app): State<Shared>, Json(body): Json<Val
     let watched = yes(&body, "watched", true);
     let answer = change(&app, move |e, s| {
         let owned = e.set_watched(s, &id, watched)?;
-        Ok(json!({"id": id, "watched": watched, "owned": owned}))
+        Ok(views::changes::watched(&id, watched, owned))
     })
     .await?;
     Ok(Json(answer))
@@ -41,7 +44,7 @@ pub(super) async fn post_dismissed(State(app): State<Shared>, Json(body): Json<V
     let dismissed = yes(&body, "dismissed", true);
     let answer = change(&app, move |e, s| {
         e.set_dismissed(s, &id, dismissed)?;
-        Ok(json!({"id": id, "dismissed": dismissed}))
+        Ok(views::changes::dismissed(&id, dismissed))
     })
     .await?;
     Ok(Json(answer))
@@ -54,8 +57,7 @@ pub(super) async fn post_interest(State(app): State<Shared>, Json(body): Json<Va
     let source = if body["source"].as_str() == Some("deck") { "deck" } else { "page" };
     let answer = change(&app, move |e, s| {
         e.set_interest(s, &id, value, source)?;
-        let interest = e.interest.get(&id).copied();
-        Ok(json!({"id": id, "interest": interest, "dismissed": e.refused(&id) as i64, "counts": e.interest_counts()}))
+        Ok(views::changes::interest(e, &id))
     })
     .await?;
     Ok(Json(answer))

@@ -3,7 +3,6 @@
 //! changes the state of the engine in memory.
 
 use anyhow::{Result, bail};
-use serde_json::{Value, json};
 
 use crate::models::engine::Engine;
 use crate::models::store::Store;
@@ -32,6 +31,21 @@ impl std::fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
+/// The result of a change of a tier: the show with its new tier and weight, and the ids of the
+/// rows that changed (the show and its counterparts)
+pub struct TierChange {
+    pub id: String,
+    pub tier: Option<String>,
+    pub weight: f64,
+    pub ids: Vec<String>,
+}
+
+/// The numbers of the answers of the Discover deck
+pub struct InterestCounts {
+    pub interested: usize,
+    pub not_interested: usize,
+}
+
 impl Engine {
     fn index(&self, id: &str) -> Result<usize> {
         match self.pos.get(id) {
@@ -52,7 +66,7 @@ impl Engine {
     }
 
     /// `set_show_tier`: give a show and its counterparts a tier, or take it away (None)
-    pub fn set_show_tier(&mut self, store: &mut Store, id: &str, tier: Option<&str>) -> Result<Value> {
+    pub fn set_show_tier(&mut self, store: &mut Store, id: &str, tier: Option<&str>) -> Result<TierChange> {
         let i = self.index(id)?;
         let tier = tier.filter(|t| !t.is_empty()).map(str::to_uppercase);
         let weight = tier.as_deref().map(tier_weight).unwrap_or(1.0);
@@ -68,8 +82,8 @@ impl Engine {
             self.rows[j].weight = weight;
         }
         self.after_change(store)?;
-        let ids: Vec<&str> = changed.iter().map(|&j| self.rows[j].id.as_str()).collect();
-        Ok(json!({"id": id, "tier": self.rows[i].tier, "weight": self.rows[i].weight, "ids": ids}))
+        let ids = changed.iter().map(|&j| self.rows[j].id.clone()).collect();
+        Ok(TierChange { id: id.to_string(), tier: self.rows[i].tier.clone(), weight: self.rows[i].weight, ids })
     }
 
     /// `set_watched`: mark a show as watched by hand, or take the mark away. Return the new "owned".
@@ -140,26 +154,17 @@ impl Engine {
     }
 
     /// The numbers of the answers, for the answer of POST /api/interest
-    pub fn interest_counts(&self) -> Value {
+    pub fn interest_counts(&self) -> InterestCounts {
         let interested = self.interest.values().filter(|&&v| v != 0).count();
-        json!({"interested": interested, "not_interested": self.interest.len() - interested})
+        InterestCounts { interested, not_interested: self.interest.len() - interested }
     }
 
-    /// Record the shows of a list of recommendations without a seed: the shows of new franchises,
-    /// with their places. `kinds` is the formula, with ", no links" for a list without the crowd links.
-    pub fn log_list(&mut self, store: &mut Store, list: &Value, kinds: &str) -> Result<()> {
-        let items: Vec<(String, usize)> = list
-            .as_array()
-            .map(|rows| {
-                rows.iter()
-                    .enumerate()
-                    .filter(|(_, r)| !r["franchise_owned"].as_bool().unwrap_or(false))
-                    .filter_map(|(place, r)| Some((r["id"].as_str()?.to_string(), place)))
-                    .collect()
-            })
-            .unwrap_or_default();
+    /// Record the shows of a list of recommendations without a seed: `items` has the id and the
+    /// place of each show of a new franchise. `kinds` is the formula, with ", no links" for a list
+    /// without the crowd links.
+    pub fn log_list(&mut self, store: &mut Store, items: &[(String, usize)], kinds: &str) -> Result<()> {
         let today = chrono::Local::now().date_naive().format("%Y-%m-%d").to_string();
-        store.log_recommendations(&items, kinds, &today)?;
+        store.log_recommendations(items, kinds, &today)?;
         self.rec_log = store.rec_log();
         Ok(())
     }
