@@ -13,6 +13,7 @@ use crate::app::state::{Shared, change, compute};
 use crate::models::lists::{Random, RecommendOptions};
 use crate::views;
 
+/// GET /api/recommend: a list of recommendations, or the shows near a seed
 pub(super) async fn recommend(State(app): State<Shared>, Query(p): Params) -> Answer {
     let k = whole(&p, "k", 20, 1, 100)?;
     let seed = p.get("seed").filter(|s| !s.is_empty()).cloned();
@@ -56,6 +57,7 @@ fn new_shows(list: &Value) -> Vec<(String, usize)> {
         .unwrap_or_default()
 }
 
+/// GET /api/recommend/steps: the steps from the catalog to a list, for the animation of the map
 pub(super) async fn steps(State(app): State<Shared>, Query(p): Params) -> Answer {
     let k = whole(&p, "k", 40, 1, 100)?;
     let new_only = flag(&p, "new_only", true)?;
@@ -65,6 +67,7 @@ pub(super) async fn steps(State(app): State<Shared>, Query(p): Params) -> Answer
     Ok(Json(compute(&app, move |e| shared.answers.steps(e, k, usual, links, new_only)).await))
 }
 
+/// GET /api/similar: the shows that are most similar to a show
 pub(super) async fn similar(State(app): State<Shared>, Query(p): Params) -> Answer {
     let id = p.get("id").cloned().ok_or_else(|| invalid("id"))?;
     let k = whole(&p, "k", 24, 1, 100)?;
@@ -77,6 +80,7 @@ pub(super) async fn similar(State(app): State<Shared>, Query(p): Params) -> Answ
     .await
 }
 
+/// GET /api/discover: random cards for the Discover deck
 pub(super) async fn discover(State(app): State<Shared>, Query(p): Params) -> Answer {
     let count = whole(&p, "count", 12, 1, 50)?;
     let seed = app.random.lock().unwrap().unit().to_bits();

@@ -22,12 +22,14 @@ use serde_json::Value;
 use tower_http::compression::CompressionLayer;
 
 use self::error::{not_found, wrong_method};
-use crate::app::prepared::Prepared;
 use crate::app::answers::Answers;
+use crate::app::prepared::Prepared;
 use crate::app::state::{Shared, compute};
 use crate::models::engine::Engine;
 use crate::views;
 
+/// Each address of the server with its handler. An address that gives the JSON of one view
+/// without a parameter has no handler of its own: `simple` gives the answer of the view.
 pub fn router(app: Shared) -> Router {
     Router::new()
         .route("/api/profile", get(|s| simple(s, views::profile::profile)))
@@ -60,6 +62,7 @@ pub fn router(app: Shared) -> Router {
         .with_state(app)
 }
 
+/// The answer of a view that needs only the engine
 async fn simple(State(app): State<Shared>, work: fn(&Engine) -> Value) -> Json<Value> {
     Json(compute(&app, work).await)
 }
